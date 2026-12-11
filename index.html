@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Какой ты тип федеративного устройства России?</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #e8f0fe 0%, #f5f7fa 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: #1a1a2e;
+  }
+  .container {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    max-width: 640px;
+    width: 100%;
+    padding: 40px 32px;
+  }
+  h1 {
+    font-size: 1.6rem;
+    text-align: center;
+    margin-bottom: 8px;
+    color: #1a3a6b;
+  }
+  .subtitle {
+    text-align: center;
+    color: #6b7a90;
+    font-size: 0.9rem;
+    margin-bottom: 28px;
+  }
+  .progress-bar {
+    height: 8px;
+    background: #e0e6ef;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2b6cb0, #4299e1);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  .progress-text {
+    text-align: right;
+    font-size: 0.8rem;
+    color: #6b7a90;
+    margin-bottom: 24px;
+  }
+  .question {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    line-height: 1.4;
+  }
+  .option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #f7f9fc;
+    border: 2px solid #e0e6ef;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    color: #1a1a2e;
+    line-height: 1.4;
+  }
+  .option:hover {
+    background: #e8f0fe;
+    border-color: #4299e1;
+    transform: translateX(4px);
+  }
+  .result-card {
+    text-align: center;
+  }
+  .result-emoji {
+    font-size: 3.5rem;
+    margin-bottom: 12px;
+  }
+  .result-title {
+    font-size: 1.4rem;
+    color: #1a3a6b;
+    margin-bottom: 16px;
+  }
+  .result-desc {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #3a4a5e;
+    text-align: left;
+    background: #f7f9fc;
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border-left: 4px solid #4299e1;
+  }
+  .restart-btn {
+    background: #2b6cb0;
+    color: #fff;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 12px;
+    font-size: 1rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s;
+  }
+  .restart-btn:hover { background: #1a3a6b; }
+  .disclaimer {
+    margin-top: 24px;
+    font-size: 0.75rem;
+    color: #8a96a8;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="start-screen">
+    <h1>Какой ты тип федеративного устройства России?</h1>
+    <p class="subtitle">Шуточный тест, но все типы основаны на реальных моделях федерализма (ст. 5, 71, 72 Конституции РФ)</p>
+    <button class="restart-btn" onclick="startQuiz()">Начать тест</button>
+    <p class="disclaimer">Тест создан в учебных целях. Сепаратизм в РФ запрещён — это только для смеха.</p>
+  </div>
+
+  <div id="quiz-screen" class="hidden">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-text" id="progress-text"></div>
+    <div class="question" id="question-text"></div>
+    <div id="options"></div>
+  </div>
+
+  <div id="result-screen" class="hidden result-card">
+    <div class="result-emoji" id="result-emoji"></div>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-desc" id="result-desc"></div>
+    <button class="restart-btn" onclick="restartQuiz()">Пройти ещё раз</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Ваш регион получает больше прав. Ваша реакция?",
+    options: [
+      { text: "Отлично, все субъекты должны быть равны", type: "B" },
+      { text: "Логично, у нас особые условия", type: "D" },
+      { text: "Главное — не в ущерб единству страны", type: "A" },
+      { text: "Давайте договоримся с центром о совместных программах", type: "C" }
+    ]
+  },
+  {
+    q: "Где, по-вашему, должен решаться вопрос строительства школы?",
+    options: [
+      { text: "В регионе — это его полномочия", type: "B" },
+      { text: "Совместно: федерация финансирует, регион строит", type: "C" },
+      { text: "Центр решает — так надёжнее", type: "A" },
+      { text: "Зависит от бюджета региона", type: "D" }
+    ]
+  },
+  {
+    q: "Как вы относитесь к идее «двухъярусного» бюджета?",
+    options: [
+      { text: "Налоги — в центр, трансферты — регионам", type: "A" },
+      { text: "Больше налогов оставить на местах", type: "B" },
+      { text: "Всё должно быть по закону о бюджете", type: "C" },
+      { text: "У каждого региона должен быть свой особый режим", type: "D" }
+    ]
+  },
+  {
+    q: "Ваш девиз:",
+    options: [
+      { text: "Равные права — сильная страна", type: "B" },
+      { text: "Особый путь каждому региону", type: "D" },
+      { text: "Единая вертикаль", type: "A" },
+      { text: "Договоримся", type: "C" }
+    ]
+  },
+  {
+    q: "Что для вас главное в федерации?",
+    options: [
+      { text: "Равенство субъектов", type: "B" },
+      { text: "Учёт особенностей", type: "D" },
+      { text: "Целостность государства", type: "A" },
+      { text: "Сотрудничество центра и регионов", type: "C" }
+    ]
+  },
+  {
+    q: "Кто должен отвечать за охрану окружающей среды?",
+    options: [
+      { text: "Только федеральный центр", type: "A" },
+      { text: "Только регион", type: "B" },
+      { text: "Совместно, как написано в ст. 72", type: "C" },
+      { text: "Зависит от конкретного региона", type: "D" }
+    ]
+  },
+  {
+    q: "Как вы понимаете принцип равноправия субъектов?",
+    options: [
+      { text: "У всех одинаковый набор полномочий", type: "B" },
+      { text: "Права равны, но полномочия могут различаться", type: "D" },
+      { text: "Главное — единое правовое пространство", type: "A" },
+      { text: "Равенство достигается через договорённости", type: "C" }
+    ]
+  },
+  {
+    q: "Ваш любимый орган власти:",
+    options: [
+      { text: "Президент и федеральный центр", type: "A" },
+      { text: "Законодательное собрание региона", type: "B" },
+      { text: "Совместные комиссии и соглашения", type: "C" },
+      { text: "Совет Федерации — палата регионов", type: "D" }
+    ]
+  }
+];
+
+const results = {
+  A: {
+    emoji: "🏛️",
+    title: "Вы — Централист-патриот",
+    desc: "Вы опираетесь на принцип единства государственной власти и целостности РФ. Сильный центр, единое правовое пространство — это ваши приоритеты. В теории это близко к централизованной модели федерализма. Помните: Конституция РФ (ст. 5) закрепляет и равноправие субъектов, и единство системы государственной власти — важно соблюдать баланс."
+  },
+  B: {
+    emoji: "⚖️",
+    title: "Вы — Симметричный федералист",
+    desc: "Вы отстаиваете принцип равноправия субъектов РФ (ст. 5 Конституции). Вы считаете, что все регионы должны иметь равные права. Важно помнить: равноправие не означает одинаковый набор полномочий — он может различаться, но перед федеральным центром права субъектов равны."
+  },
+  C: {
+    emoji: "🤝",
+    title: "Вы — Кооперативный федералист",
+    desc: "Вы делаете ставку на сотрудничество центра и регионов, совместное ведение и договорённости. Это близко к модели кооперативного федерализма. В Конституции РФ этому соответствует ст. 72 — предметы совместного ведения РФ и субъектов. Ваш подход — компромисс и партнёрство."
+  },
+  D: {
+    emoji: "🗺️",
+    title: "Вы — Асимметричный реалист",
+    desc: "Вы признаёте, что регионы разные, и учитываете их особенности. Это близко к модели асимметричного федерализма. В РФ действительно есть различия в статусе субъектов (республики, области, автономные округа). Но помните: ст. 5 Конституции закрепляет равноправие субъектов — особенности не должны нарушать этот принцип."
+  }
+};
+
+let currentQuestion = 0;
+let scores = { A: 0, B: 0, C: 0, D: 0 };
+function startQuiz() {
+  document.getElementById("start-screen").classList.add("hidden");
+  document.getElementById("quiz-screen").classList.remove("hidden");
+  currentQuestion = 0;
+  scores = { A: 0, B: 0, C: 0, D: 0 };
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = questions[currentQuestion];
+  document.getElementById("question-text").textContent = q.q;
+
+  const progress = ((currentQuestion) / questions.length) * 100;
+  document.getElementById("progress-fill").style.width = progress + "%";
+  document.getElementById("progress-text").textContent =
+    "Вопрос " + (currentQuestion + 1) + " из " + questions.length;
+
+  const optionsDiv = document.getElementById("options");
+  optionsDiv.innerHTML = "";
+  q.options.forEach(function(opt) {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.textContent = opt.text;
+    btn.onclick = function() { selectOption(opt.type); };
+    optionsDiv.appendChild(btn);
+  });
+}
+
+function selectOption(type) {
+  scores[type]++;
+  currentQuestion++;
+  if (currentQuestion < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  let winner = "A";
+  for (const key in scores) {
+    if (scores[key] > scores[winner]) winner = key;
+  }
+  const r = results[winner];
+
+  document.getElementById("quiz-screen").classList.add("hidden");
+  document.getElementById("result-screen").classList.remove("hidden");
+  document.getElementById("result-emoji").textContent = r.emoji;
+  document.getElementById("result-title").textContent = r.title;
+  document.getElementById("result-desc").textContent = r.desc;
+}
+
+function restartQuiz() {
+  document.getElementById("result-screen").classList.add("hidden");
+  document.getElementById("start-screen").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
